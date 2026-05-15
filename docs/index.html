@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="xsight helps you analyze your local X archive, discover post insights, and build review queues.">
+  <link rel="canonical" href="https://brunoborges.github.io/xsight/">
+  <meta property="og:site_name" content="xsight">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="xsight - Analyze your X archive locally">
+  <meta property="og:description" content="Load your X data dump manually, find posts with no activity, viral posts, reply-heavy posts, and export review queues.">
+  <meta property="og:url" content="https://brunoborges.github.io/xsight/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="xsight - Analyze your X archive locally">
+  <meta name="twitter:description" content="Understand your X archive before deciding what to keep, review, or revisit.">
+  <title>xsight - X archive insights</title>
+  <script>
+    (() => {
+      const param = new URLSearchParams(window.location.search).get("clawpilotTheme");
+      const theme = param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --cp-bg: #f7f4ef;
+      --cp-bg-elevated: #fcfbf8;
+      --cp-surface: #ffffff;
+      --cp-surface-soft: #f5f5f5;
+      --cp-border: #dedede;
+      --cp-border-strong: #919191;
+      --cp-text: #242424;
+      --cp-text-muted: #5c5c5c;
+      --cp-accent: #b11f4b;
+      --cp-accent-hover: #9a1a41;
+      --cp-accent-soft: rgba(177, 31, 75, 0.08);
+      --cp-accent-fg: #ffffff;
+      --cp-link: #0078d4;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+      --cp-panel-strong: rgba(255, 255, 255, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.55);
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --cp-bg: #3d3b3a;
+      --cp-bg-elevated: #343231;
+      --cp-surface: #292929;
+      --cp-surface-soft: #2e2e2e;
+      --cp-border: #474747;
+      --cp-border-strong: #5f5f5f;
+      --cp-text: #dedede;
+      --cp-text-muted: #b0b0b0;
+      --cp-accent: #fd8ea1;
+      --cp-accent-hover: #fb7b91;
+      --cp-accent-soft: rgba(253, 142, 161, 0.14);
+      --cp-accent-fg: #1a1a1a;
+      --cp-link: #4da6ff;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+      --cp-panel-strong: rgba(41, 41, 41, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.04);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, var(--cp-bg), var(--cp-bg-elevated));
+      color: var(--cp-text);
+      font-family: "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+    }
+    a { color: var(--cp-link); }
+    .container { width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      border-bottom: 1px solid var(--cp-border);
+      background: var(--cp-panel-strong);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--cp-text);
+      font-weight: 800;
+      text-decoration: none;
+    }
+    .brand-mark {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border-radius: 0.625rem;
+      background: var(--cp-accent);
+      color: var(--cp-accent-fg);
+      font-weight: 900;
+    }
+    .nav-links { display: flex; align-items: center; gap: 16px; font-size: 0.95rem; }
+    .nav-links a { color: var(--cp-text-muted); text-decoration: none; }
+    .nav-links a:hover { color: var(--cp-accent); }
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
+      gap: 48px;
+      align-items: center;
+      padding: 72px 0 56px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      padding: 6px 10px;
+      border: 1px solid var(--cp-border);
+      border-radius: 999px;
+      background: var(--cp-accent-soft);
+      color: var(--cp-accent);
+      font-weight: 800;
+      font-size: 0.86rem;
+    }
+    h1 {
+      margin: 18px 0 16px;
+      font-size: clamp(2.5rem, 6vw, 5.25rem);
+      line-height: 0.95;
+      letter-spacing: -0.06em;
+    }
+    .lede {
+      max-width: 680px;
+      margin: 0 0 28px;
+      color: var(--cp-text-muted);
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 18px; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 10px 18px;
+      border: 1px solid var(--cp-border-strong);
+      border-radius: 0.625rem;
+      background: var(--cp-surface);
+      color: var(--cp-text);
+      font-weight: 800;
+      text-decoration: none;
+    }
+    .button.primary { border-color: var(--cp-accent); background: var(--cp-accent); color: var(--cp-accent-fg); }
+    .button:hover { border-color: var(--cp-accent-hover); color: var(--cp-accent-hover); }
+    .button.primary:hover { background: var(--cp-accent-hover); color: var(--cp-accent-fg); }
+    .app-card {
+      border: 1px solid var(--cp-border);
+      border-radius: 22px;
+      background: var(--cp-surface);
+      box-shadow: var(--cp-shadow);
+      overflow: hidden;
+    }
+    .app-card-header {
+      display: flex;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--cp-border);
+      color: var(--cp-text-muted);
+      font-size: 0.9rem;
+    }
+    .mock-table { padding: 16px; }
+    .mock-row {
+      display: grid;
+      grid-template-columns: 90px 1fr 72px;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--cp-border);
+    }
+    .mock-row:last-child { border-bottom: 0; }
+    .pill {
+      display: inline-flex;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 4px 8px;
+      background: var(--cp-accent-soft);
+      color: var(--cp-accent);
+      font-weight: 800;
+      font-size: 0.8rem;
+    }
+    section { padding: 40px 0; }
+    .section-heading { max-width: 760px; margin-bottom: 24px; }
+    .section-heading h2 {
+      margin: 0 0 8px;
+      font-size: clamp(1.8rem, 3vw, 2.8rem);
+      letter-spacing: -0.04em;
+    }
+    .section-heading p { margin: 0; color: var(--cp-text-muted); font-size: 1.05rem; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .card {
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      background: var(--cp-surface);
+      padding: 20px;
+      box-shadow: 0 0 0 1px var(--cp-sheen);
+    }
+    .card h3 { margin: 0 0 8px; font-size: 1.1rem; }
+    .card p { margin: 0; color: var(--cp-text-muted); }
+    .site-footer {
+      margin-top: 48px;
+      border-top: 1px solid var(--cp-border);
+      padding: 28px 0;
+      color: var(--cp-text-muted);
+      font-size: 0.95rem;
+    }
+    .footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+    .footer-row a { margin-left: 12px; }
+    @media (max-width: 860px) {
+      .hero, .grid { grid-template-columns: 1fr; }
+      .hero { padding-top: 48px; }
+      .nav { align-items: flex-start; flex-direction: column; }
+      .nav-links { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <div class="container nav">
+        <a class="brand" href="#top" aria-label="xsight home">
+          <span class="brand-mark">x</span>
+          <span>xsight</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="#features">Features</a>
+          <a href="#download">Download</a>
+          <a href="technology.html">Technology</a>
+          <a href="https://github.com/brunoborges/xsight">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <div class="container hero">
+        <div>
+          <span class="eyebrow">Local X archive analysis</span>
+          <h1>See what your X archive is really saying.</h1>
+          <p class="lede">
+            Load your downloaded X data dump manually, find posts with no activity, posts that took off, posts that drew heavy replies, and build review queues without handing over your account credentials.
+          </p>
+          <div class="actions">
+            <a class="button primary" href="#download">Download for desktop</a>
+            <a class="button" href="https://github.com/brunoborges/xsight/releases/latest">View latest release</a>
+          </div>
+          <p class="lede" id="release-note">Latest downloads are published from GitHub Releases.</p>
+        </div>
+        <div class="app-card" aria-label="xsight application preview">
+          <div class="app-card-header">
+            <strong>xsight</strong>
+            <span>Archive loaded</span>
+          </div>
+          <div class="mock-table">
+            <div class="mock-row"><span class="pill">viral</span><span>Launch announcement with unusual repost velocity</span><strong>842</strong></div>
+            <div class="mock-row"><span class="pill">quiet</span><span>Old status update with no public activity</span><strong>0</strong></div>
+            <div class="mock-row"><span class="pill">review</span><span>Reply-heavy post that may need context</span><strong>97</strong></div>
+            <div class="mock-row"><span class="pill">review</span><span>Review queue candidate exported to CSV</span><strong>id</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <section id="features" class="container">
+        <div class="section-heading">
+          <h2>Analyze, review, and decide.</h2>
+          <p>xsight turns a raw X archive into practical insight lists and reviewable follow-up queues.</p>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <h3>Manual archive loading</h3>
+            <p>Open the X archive zip or tweet data files directly from your machine.</p>
+          </article>
+          <article class="card">
+            <h3>Built-in insight buckets</h3>
+            <p>Find no-activity posts, high-activity posts, viral posts, and reply-heavy posts quickly.</p>
+          </article>
+          <article class="card">
+            <h3>Copilot-powered questions</h3>
+            <p>Ask the Copilot agent to look for user-defined patterns that were not predicted in advance.</p>
+          </article>
+          <article class="card">
+            <h3>Review queues</h3>
+            <p>Browse all post cards first, then move through curated tabs for insight criteria, review filters, CSV export, and browser links.</p>
+          </article>
+          <article class="card">
+            <h3>Desktop-first packaging</h3>
+            <p>Built with JavaFX, Maven, jlink, and jpackage for macOS, Windows, and Linux packages.</p>
+          </article>
+          <article class="card">
+            <h3>Browser deployment path</h3>
+            <p>The same JavaFX app can run through JPro for browser-hosted deployments.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="download" class="container">
+        <div class="section-heading">
+          <h2>Download</h2>
+          <p>Use the latest GitHub Release for packaged builds once releases are published.</p>
+        </div>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/brunoborges/xsight/releases/latest">Latest release</a>
+          <a class="button" href="https://github.com/brunoborges/xsight">Source code</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-row">
+        <span>xsight is built on JavaFX, Maven, jlink, jpackage, JPro, and the Copilot SDK for Java.</span>
+        <span>
+          <a href="https://github.com/brunoborges/xsight">Source</a>
+          <a href="technology.html">Technology</a>
+          <a href="https://github.com/brunoborges/xsight/issues">Issues</a>
+        </span>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How xsight is built: Java, JavaFX, Maven, Copilot SDK for Java, jlink, jpackage, JPro, and GitHub Pages.">
+  <link rel="canonical" href="https://brunoborges.github.io/xsight/technology.html">
+  <title>xsight - Technology</title>
+  <style>
+    :root {
+      --cp-bg: #f7f4ef;
+      --cp-surface: #ffffff;
+      --cp-border: #dedede;
+      --cp-text: #242424;
+      --cp-text-muted: #5c5c5c;
+      --cp-accent: #b11f4b;
+      --cp-link: #0078d4;
+    }
+    body {
+      margin: 0;
+      background: var(--cp-bg);
+      color: var(--cp-text);
+      font-family: "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.55;
+    }
+    a { color: var(--cp-link); }
+    .container { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+    header, footer { padding: 24px 0; }
+    header { border-bottom: 1px solid var(--cp-border); }
+    footer { border-top: 1px solid var(--cp-border); color: var(--cp-text-muted); }
+    h1 { font-size: clamp(2.4rem, 6vw, 4.6rem); line-height: 0.95; letter-spacing: -0.05em; margin: 48px 0 16px; }
+    h2 { font-size: 2rem; letter-spacing: -0.03em; margin-top: 40px; }
+    p { color: var(--cp-text-muted); }
+    code {
+      border: 1px solid var(--cp-border);
+      border-radius: 8px;
+      background: var(--cp-surface);
+      padding: 2px 6px;
+    }
+    pre {
+      overflow: auto;
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      background: var(--cp-surface);
+      padding: 16px;
+    }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .card {
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      background: var(--cp-surface);
+      padding: 18px;
+    }
+    .card strong { color: var(--cp-accent); }
+    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <a href="index.html">xsight</a>
+    </div>
+  </header>
+  <main class="container">
+    <h1>Technology</h1>
+    <p>
+      xsight follows the fx2048 foundation: a modular JavaFX application built with Maven, distributed with jlink and jpackage, documented with GitHub Pages, and optionally streamed to browsers with JPro.
+    </p>
+
+    <section>
+      <h2>Stack</h2>
+      <div class="grid">
+        <article class="card"><strong>Java 25</strong><p>Modern language/runtime baseline enforced by Maven Enforcer.</p></article>
+        <article class="card"><strong>JavaFX 26.0.1</strong><p>Desktop UI and table-driven analysis workflow.</p></article>
+        <article class="card"><strong>Jackson</strong><p>Parses X archive JSON and JavaScript assignment files.</p></article>
+        <article class="card"><strong>Copilot SDK for Java</strong><p>Invokes the Copilot CLI for user-defined analysis prompts.</p></article>
+        <article class="card"><strong>jlink and jpackage</strong><p>Builds runtime images and native packages for supported operating systems.</p></article>
+        <article class="card"><strong>JPro</strong><p>Provides a browser-hosted path for the JavaFX application.</p></article>
+      </div>
+    </section>
+
+    <section>
+      <h2>Run locally</h2>
+      <pre><code>./mvnw javafx:run</code></pre>
+    </section>
+
+    <section>
+      <h2>Package locally</h2>
+      <pre><code>./mvnw clean package javafx:jlink jpackage:jpackage</code></pre>
+    </section>
+
+    <section>
+      <h2>Copilot SDK integration</h2>
+      <p>
+        The application uses <code>com.github:copilot-sdk-java:1.0.0-beta-java.3</code> through the <code>copilot-sdk</code> Maven profile. Built-in analysis stays local; Copilot analysis is triggered by the user and sends a compact sample of displayed or loaded posts to the local GitHub Copilot CLI. The default jlink runtime excludes the SDK until it is published as an explicit Java module.
+      </p>
+      <pre><code>./mvnw -Pcopilot-sdk javafx:run</code></pre>
+    </section>
+  </main>
+  <footer>
+    <div class="container">
+      <span>xsight technology notes.</span>
+    </div>
+  </footer>
+</body>
+</html>
